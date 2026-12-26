@@ -47,6 +47,7 @@
 		73502D1AED86135F98B06647 /* zero_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = F0A76D2776D2C8A7DC2AB0C5 /* zero_template.hwx */; };
 		3ED50E87E87B0A718D4637D0 /* sandbox_token.m in Sources */ = {isa = PBXBuildFile; fileRef = DFC17B1639334B6C4C2FCD12 /* sandbox_token.m */; };
 		C3864E9F4DEDF81D9927F3D7 /* kpf.c in Sources */ = {isa = PBXBuildFile; fileRef = 396B4811AC60DD12C52BC091 /* kpf.c */; };
+		AA1111111111111111111101 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA1111111111111111111102 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -79,7 +80,7 @@
 		B71F283F8E4673DBE4055501 /* FlagFlipperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlagFlipperApp.swift; sourceTree = "<group>"; };
 		C09AE342DE43BD82AA434DBF /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = offsets.m; sourceTree = "<group>"; };
 		C26B9F3C12082B1596238300 /* apfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = apfs.m; sourceTree = "<group>"; };
-		C7144CC98DD561959DE748DD /* FlagFlipper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FlagFlipper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C7144CC98DD561959DE748DD /* FlagFlipper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WorkGlass.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D4BA2761FB22E50717BA60A4 /* FlagCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlagCatalog.swift; sourceTree = "<group>"; };
 		E47B1E9BB24C291C17CBCF9E /* libxpf.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libxpf.dylib; path = Vendor/Lara/lib/libxpf.dylib; sourceTree = "<group>"; };
 		A1847AE0FC805289088A0F3C /* TerminusBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TerminusBridge.m; path = App/TerminusBridge.m; sourceTree = "<group>"; };
@@ -105,6 +106,7 @@
 		F0A76D2776D2C8A7DC2AB0C5 /* zero_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; name = zero_template.hwx; path = Vendor/Terminus/resources/zero_template.hwx; sourceTree = "<group>"; };
 		DFC17B1639334B6C4C2FCD12 /* sandbox_token.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = sandbox_token.m; path = Vendor/Terminus/krw/sandbox_token.m; sourceTree = "<group>"; };
 		396B4811AC60DD12C52BC091 /* kpf.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = kpf.c; path = Vendor/Terminus/kpf/kpf.c; sourceTree = "<group>"; };
+		AA1111111111111111111102 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -181,6 +183,7 @@
 				2E258FD7B60467BBFEEE9976 /* FlagStorage.swift */,
 				290850191A23A3D05CEE67AE /* FlagStore.swift */,
 				0A6C94704DF263E2E4DC7903 /* KernelcacheLoader.swift */,
+				AA1111111111111111111102 /* Assets.xcassets */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -249,6 +252,7 @@
 				CD1893A0683F641A50F05339 /* zero_h18_template.hwx in Resources */,
 				217E82223D0A7C861E7320FF /* zero_h18_template_10.hwx in Resources */,
 				73502D1AED86135F98B06647 /* zero_template.hwx in Resources */,
+				AA1111111111111111111101 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -402,7 +406,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = me.romashka.FlagFlipper;
-				PRODUCT_NAME = FlagFlipper;
+				PRODUCT_NAME = WorkGlass;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = App/BridgingHeader.h;
@@ -434,7 +438,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = me.romashka.FlagFlipper;
-				PRODUCT_NAME = FlagFlipper;
+				PRODUCT_NAME = WorkGlass;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = App/BridgingHeader.h;

@@ -33,9 +33,22 @@ struct FlagFlipperView: View {
         }
         Toggle("Show forced values only", isOn: $changedOnly)
       } header: {
-        Text("FlagFlipper")
+        Text("WorkGlass")
       } footer: {
         Text("System definitions: \(store.liveDomainCount) live domains. An unspecified default is not an effective-state reading.")
+      }
+
+
+      Section {
+        LabeledContent("Original app", value: "ios-flagflipper")
+        LabeledContent("Original author", value: "RomashkaTea")
+        LabeledContent("License", value: "AGPL-3.0")
+        LabeledContent("Informed by", value: "LSNguyen")
+        Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under the GNU Affero General Public License v3.0. The full license text is in the LICENSE file in the source repository. LSNguyen is credited for informing us about this app.")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      } header: {
+        Text("License & Credits")
       }
 
       Section("Flags (\(visible.count))") {
@@ -44,8 +57,9 @@ struct FlagFlipperView: View {
         }
       }
     }
-    .navigationTitle("FlagFlipper")
+    .navigationTitle("WorkGlass")
     .searchable(text: $search, prompt: "Flag or domain")
+    .tint(.blue)
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
         Button("Add Flag", systemImage: "plus") { showingAddFlag = true }

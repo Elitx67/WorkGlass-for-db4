@@ -1,4 +1,4 @@
-name: FlagFlipper
+name: WorkGlass
 options:
   bundleIdPrefix: me.romashka
   deploymentTarget:
@@ -40,7 +40,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.romashka.FlagFlipper
-        PRODUCT_NAME: FlagFlipper
+        PRODUCT_NAME: WorkGlass
         INFOPLIST_FILE: App/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: App/BridgingHeader.h
         CODE_SIGNING_ALLOWED: NO
