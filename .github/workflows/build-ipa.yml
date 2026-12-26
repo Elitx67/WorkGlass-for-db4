@@ -17,6 +17,14 @@ jobs:
           echo "Using $XCODE"
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
+      - name: Diagnose vm_statistics64 size
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          grep -n "struct vm_statistics64" -A 40 "$SDK/usr/include/mach/host_info.h" | head -60
+          for V in 17.0 26.0 26.5 27.0; do
+            printf '#include <mach/mach.h>\n_Static_assert(sizeof(vm_statistics64_data_t)==416,"size");\nint x;\n' > /tmp/t.c
+            if clang -arch arm64 -isysroot "$SDK" -miphoneos-version-min=$V -c /tmp/t.c -o /tmp/t.o 2>/tmp/err.txt; then echo "min $V: size 416 OK"; else echo "min $V: NOT 416"; head -2 /tmp/err.txt; fi
+          done
       - name: Build unsigned app
         run: |
           xcodebuild \
