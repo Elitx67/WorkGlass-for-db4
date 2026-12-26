@@ -17,12 +17,21 @@ jobs:
           echo "Using $XCODE"
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
-      - name: Diagnose vm_statistics64 size
+      - name: Patch SDK vm_statistics64 to iOS 27 layout
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          cat "$SDK/usr/include/mach/vm_statistics.h"
-          printf '#include <mach/mach.h>\nchar sz[sizeof(vm_statistics64_data_t)];\n' > /tmp/t.c
-          clang -arch arm64 -isysroot "$SDK" -S /tmp/t.c -o /tmp/t.s; grep -B2 -A2 zerofill /tmp/t.s | head -20; true
+          HDR="$SDK/usr/include/mach/vm_statistics.h"
+          sudo python3 - "$HDR" <<'PYEOF'
+          import sys
+          p=sys.argv[1]; s=open(p).read()
+          old="\tuint64_t compressed_tag_storage_bytes;\n} __attribute__((aligned(8)));"
+          new="\tuint64_t compressed_tag_storage_bytes;\n\tuint64_t wg_ios27_reserved[21];\n} __attribute__((aligned(8)));"
+          assert old in s, "pattern not found"
+          open(p,'w').write(s.replace(old,new,1))
+          print("patched",p)
+          PYEOF
+          printf '#include <mach/mach.h>\n_Static_assert(sizeof(vm_statistics64_data_t)==416,"size");\n_Static_assert(HOST_VM_INFO64_COUNT==104,"count");\nint x;\n' > /tmp/t.c
+          clang -arch arm64 -isysroot "$SDK" -c /tmp/t.c -o /tmp/t.o && echo "vm_statistics64 layout OK: 416 bytes, count 104"
       - name: Build unsigned app
         run: |
           xcodebuild \
