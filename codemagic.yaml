@@ -30,7 +30,7 @@ workflows:
             -target FlagFlipper \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            SYMROOT="$PWD/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -38,9 +38,9 @@ workflows:
       - name: Package IPA
         script: |
           set -euo pipefail
-          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name 'WorkGlass.app' -print -quit)"
+          APP_PATH="$(find build -maxdepth 4 -name 'WorkGlass.app' -print -quit)"
           if [ -z "$APP_PATH" ]; then
-            APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -print -quit)"
+            APP_PATH="$(find build -maxdepth 4 -name '*.app' -print -quit)"
           fi
           if [ -z "$APP_PATH" ]; then
             echo "No .app found in build products" >&2
@@ -54,4 +54,4 @@ workflows:
           ls -lh WorkGlass.ipa
     artifacts:
       - WorkGlass.ipa
-      - build/Build/Products/Release-iphoneos/*.app
+      - build/Release-iphoneos/*.app
