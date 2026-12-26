@@ -20,10 +20,9 @@ jobs:
       - name: Diagnose vm_statistics64 size
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          grep -n "vm_statistics64" "$SDK/usr/include/mach/host_info.h"
-          sed -n '120,215p' "$SDK/usr/include/mach/host_info.h"
-          printf '#include <mach/mach.h>\nchar sz[sizeof(vm_statistics64_data_t)];\nchar cnt[HOST_VM_INFO64_COUNT];\n' > /tmp/t.c
-          clang -arch arm64 -isysroot "$SDK" -S /tmp/t.c -o - | grep -A2 -E "^_sz:|^_cnt:"
+          cat "$SDK/usr/include/mach/vm_statistics.h"
+          printf '#include <mach/mach.h>\nchar sz[sizeof(vm_statistics64_data_t)];\n' > /tmp/t.c
+          clang -arch arm64 -isysroot "$SDK" -S /tmp/t.c -o /tmp/t.s; grep -B2 -A2 zerofill /tmp/t.s | head -20; true
       - name: Build unsigned app
         run: |
           xcodebuild \
