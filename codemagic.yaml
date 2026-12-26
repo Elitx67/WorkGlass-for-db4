@@ -1,0 +1,57 @@
+# WorkGlass unsigned IPA build via Codemagic (Mac mini M2).
+# Prepared 2026-12-27. Pushes to main auto-build once the repo is
+# connected in Codemagic; manual start stays possible too.
+# xcode: latest is required: the source asserts the current
+# vm_statistics64 layout, which older SDKs (Xcode 16.4) fail.
+workflows:
+  workglass-ipa:
+    name: Build WorkGlass Unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    environment:
+      xcode: latest
+    scripts:
+      - name: Show toolchain
+        script: |
+          xcodebuild -version
+          xcodebuild -project FlagFlipper.xcodeproj -list
+      - name: Build (unsigned)
+        script: |
+          set -euo pipefail
+          xcodebuild \
+            -project FlagFlipper.xcodeproj \
+            -target FlagFlipper \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package IPA
+        script: |
+          set -euo pipefail
+          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name 'WorkGlass.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -print -quit)"
+          fi
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app found in build products" >&2
+            exit 1
+          fi
+          echo "Packaging $APP_PATH"
+          rm -rf Payload WorkGlass.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry WorkGlass.ipa Payload
+          ls -lh WorkGlass.ipa
+    artifacts:
+      - WorkGlass.ipa
+      - build/Build/Products/Release-iphoneos/*.app
