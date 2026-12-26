@@ -20,11 +20,10 @@ jobs:
       - name: Diagnose vm_statistics64 size
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          grep -n "struct vm_statistics64" -A 40 "$SDK/usr/include/mach/host_info.h" | head -60
-          for V in 17.0 26.0 26.5 27.0; do
-            printf '#include <mach/mach.h>\n_Static_assert(sizeof(vm_statistics64_data_t)==416,"size");\nint x;\n' > /tmp/t.c
-            if clang -arch arm64 -isysroot "$SDK" -miphoneos-version-min=$V -c /tmp/t.c -o /tmp/t.o 2>/tmp/err.txt; then echo "min $V: size 416 OK"; else echo "min $V: NOT 416"; head -2 /tmp/err.txt; fi
-          done
+          grep -n "vm_statistics64" "$SDK/usr/include/mach/host_info.h"
+          sed -n '120,215p' "$SDK/usr/include/mach/host_info.h"
+          printf '#include <mach/mach.h>\nchar sz[sizeof(vm_statistics64_data_t)];\nchar cnt[HOST_VM_INFO64_COUNT];\n' > /tmp/t.c
+          clang -arch arm64 -isysroot "$SDK" -S /tmp/t.c -o - | grep -A2 -E "^_sz:|^_cnt:"
       - name: Build unsigned app
         run: |
           xcodebuild \
