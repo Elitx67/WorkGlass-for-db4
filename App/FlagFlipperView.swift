@@ -316,7 +316,6 @@ struct FlagFlipperView: View {
             Button { showingAddFlag = true } label: {
               WGIconBubble(systemImage: "plus", size: 40)
             }
-            .disabled(!access.isReady || store.isBusy || store.needsOwnershipRepair)
             .buttonStyle(WGPressStyle())
             .accessibilityLabel("Add custom flag")
             Button { showingTutorial = true } label: {
@@ -694,6 +693,11 @@ private struct AddCustomFlagView: View {
             Text("Writes an override entry to FeatureFlags/Domain/\(trimmedDomain.isEmpty ? "<domain>" : trimmedDomain).plist. The flag does not need an existing system definition.")
               .font(.caption)
               .foregroundStyle(WGTheme.secondaryText)
+            if !access.isReady {
+              Text("Access is not ready yet. Go back and tap Prepare Access first, then the Add Flag button will be enabled.")
+                .font(.caption)
+                .foregroundStyle(.primary)
+            }
             if let errorText {
               Text(errorText)
                 .font(.caption)
