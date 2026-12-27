@@ -386,7 +386,12 @@ struct FlagFlipperView: View {
             subtitle: "Speakeasy + SpeakeasyNewStatusBar",
             icon: "battery.100"
           ) { jump(proxy, guide: "oldStatusBar", search: "Speakeasy") }
-          quickTile(
+          LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: 14),
+                      GridItem(.flexible(), spacing: 14)],
+            spacing: 14
+          ) {
+            quickTile(
             title: "iOS 15 Lock Screen",
             subtitle: "Autobahn (type manually)",
             icon: "lock.fill"
@@ -406,6 +411,7 @@ struct FlagFlipperView: View {
             subtitle: "Lemonade",
             icon: "photo.fill"
           ) { jump(proxy, guide: "lemonade", search: "Lemonade") }
+          }
           quickTile(
             title: "Disable Icon Glass",
             subtitle: "EnhancedGlass + SolariumCornerRadius",
@@ -416,6 +422,18 @@ struct FlagFlipperView: View {
             subtitle: "ShareSheetSolarium",
             icon: "square.and.arrow.up.fill"
           ) { jump(proxy, guide: "shareGlass", search: "ShareSheetSolarium") }
+          quickTile(
+            title: "License & Credits",
+            subtitle: "RomashkaTea, LSNguyen, WintechYT, Adnan",
+            icon: "doc.text.fill"
+          ) {
+            showingCredits = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+              withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                proxy.scrollTo("credits", anchor: .top)
+              }
+            }
+          }
           Text("Restart affected apps or the device after changing a flag.")
             .font(.caption)
             .foregroundStyle(WGTheme.faintText)
@@ -425,6 +443,7 @@ struct FlagFlipperView: View {
           statusCard
 
           WGSectionLabel(title: "About")
+            .id("credits")
           creditsCard
 
           WGSectionLabel(title: "Search")
