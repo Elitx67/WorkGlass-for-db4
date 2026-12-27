@@ -1,49 +1,231 @@
 import SwiftUI
+import UIKit
 
-// WorkGlass — space-themed UI. Presentation only: all flag logic lives in
-// FlagStore / AccessController / FlagStorage and is untouched by this view.
+// WorkGlass Home UI taken from WorkFile's Home screen (RootView.swift
+// HomeView + WFTheme.swift), UI only, adapted for WorkGlass names/menus.
+// All flag logic lives in FlagStore / AccessController / FlagStorage
+// and is untouched by this view.
 
-private enum Space {
-  static let deep = Color.black
-  static let navy = Color(white: 0.08)
-  static let violet = Color(white: 0.15)
-  static let magenta = Color(white: 0.25)
-  static let cyan = Color.white
-  static let card = Color.white.opacity(0.82)
-  static let cardBorder = Color.white.opacity(0.7)
-  static let ink = Color.black
-  static let subtext = Color(white: 0.38)
-  static let faint = Color(white: 0.55)
-  static let accent = Color.black
+// MARK: - WorkFile design system, adapted (WG prefix)
+
+private enum WGTheme {
+  static let background = Color(uiColor: .systemGroupedBackground)
+  static let cardStroke = Color(uiColor: .separator)
+  static let inset = Color(uiColor: .tertiarySystemFill)
+  static let secondaryText = Color.secondary
+  static let faintText = Color(uiColor: .tertiaryLabel)
+  static let accent = Color.primary
+  static let onAccent = Color(uiColor: .systemBackground)
 }
 
-private struct SpaceBackground: View {
+private struct WGBackground: View {
   var body: some View {
-    LinearGradient(
-      colors: [Color(white: 0.16), Color.black, Color(white: 0.10)],
-      startPoint: .top, endPoint: .bottom)
-      .ignoresSafeArea()
+    ZStack {
+      LinearGradient(
+        colors: [WGTheme.background, Color(uiColor: .systemBackground)],
+        startPoint: .top, endPoint: .bottom)
+      Circle()
+        .fill(Color.primary.opacity(0.07))
+        .frame(width: 340, height: 340)
+        .blur(radius: 70)
+        .offset(x: 150, y: -320)
+      Circle()
+        .fill(Color.primary.opacity(0.05))
+        .frame(width: 300, height: 300)
+        .blur(radius: 70)
+        .offset(x: -160, y: 340)
+    }
+    .ignoresSafeArea()
   }
 }
 
-private struct GlassCard<Content: View>: View {
+private struct WGCard<Content: View>: View {
   @ViewBuilder var content: Content
   var body: some View {
-    content
-      .padding(16)
+    VStack(alignment: .leading, spacing: 12) { content }
+      .padding(18)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
-          .fill(.ultraThinMaterial)
-          .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-              .fill(Space.card))
-          .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-              .strokeBorder(Space.cardBorder, lineWidth: 1))
-          .shadow(color: Color.black.opacity(0.18), radius: 12, y: 5))
+      .wgFrosted(cornerRadius: 20)
   }
 }
+
+private struct WGHeader: View {
+  let title: String
+  var subtitle: String? = nil
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title)
+        .font(.system(size: 34, weight: .bold))
+        .tracking(-0.5)
+        .foregroundStyle(.primary)
+      if let subtitle {
+        Text(subtitle)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.top, 8)
+  }
+}
+
+private struct WGSectionLabel: View {
+  let title: String
+  var body: some View {
+    Text(title.uppercased())
+      .font(.caption.weight(.semibold))
+      .tracking(0.8)
+      .foregroundStyle(.secondary)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.leading, 6)
+  }
+}
+
+private struct WGPillButton: View {
+  let title: String
+  var systemImage: String? = nil
+  var isBusy = false
+  var isEnabled = true
+  let action: () -> Void
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 8) {
+        if isBusy {
+          ProgressView().tint(WGTheme.onAccent)
+        } else if let systemImage {
+          Image(systemName: systemImage)
+        }
+        Text(title).font(.body.weight(.semibold))
+      }
+      .foregroundStyle(WGTheme.onAccent)
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, 13)
+      .background(WGTheme.accent.opacity(isEnabled ? 1 : 0.35))
+      .clipShape(Capsule())
+    }
+    .disabled(!isEnabled || isBusy)
+    .buttonStyle(WGPressStyle())
+  }
+}
+
+private struct WGGhostButton: View {
+  let title: String
+  var systemImage: String? = nil
+  var isEnabled = true
+  let action: () -> Void
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 8) {
+        if let systemImage { Image(systemName: systemImage) }
+        Text(title).font(.body.weight(.semibold))
+      }
+      .foregroundStyle(.primary)
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, 12)
+      .background(WGTheme.inset)
+      .clipShape(Capsule())
+    }
+    .disabled(!isEnabled)
+    .opacity(isEnabled ? 1 : 0.5)
+    .buttonStyle(WGPressStyle())
+  }
+}
+
+private struct WGField: View {
+  let placeholder: String
+  @Binding var text: String
+  var systemImage: String? = nil
+  var body: some View {
+    HStack(spacing: 10) {
+      if let systemImage {
+        Image(systemName: systemImage)
+          .foregroundStyle(.secondary)
+      }
+      TextField(placeholder, text: $text)
+        .textInputAutocapitalization(.never)
+        .disableAutocorrection(true)
+        .foregroundStyle(.primary)
+      if !text.isEmpty {
+        Button { text = "" } label: {
+          Image(systemName: "xmark.circle.fill")
+            .foregroundStyle(.tertiary)
+        }
+        .accessibilityLabel("Clear search")
+      }
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
+    .background(
+      .ultraThinMaterial,
+      in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    .overlay(
+      RoundedRectangle(cornerRadius: 14, style: .continuous)
+        .stroke(WGTheme.cardStroke, lineWidth: 0.5))
+  }
+}
+
+private struct WGIconBubble: View {
+  let systemImage: String
+  var size: CGFloat = 42
+  var body: some View {
+    ZStack {
+      Circle().fill(.ultraThinMaterial)
+      Circle().stroke(WGTheme.cardStroke, lineWidth: 0.5)
+      Image(systemName: systemImage)
+        .font(.system(size: size * 0.44, weight: .semibold))
+        .foregroundStyle(.primary)
+    }
+    .frame(width: size, height: size)
+  }
+}
+
+private struct WGBadge: View {
+  let title: String
+  var filled = false
+  var body: some View {
+    Text(title)
+      .font(.caption.weight(.bold))
+      .foregroundStyle(filled ? WGTheme.onAccent : Color.primary)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 4)
+      .background(
+        filled ? AnyShapeStyle(WGTheme.accent) : AnyShapeStyle(.ultraThinMaterial),
+        in: Capsule())
+      .overlay(Capsule().stroke(WGTheme.cardStroke, lineWidth: 0.5))
+  }
+}
+
+private extension View {
+  func wgFrosted(cornerRadius: CGFloat = 20) -> some View {
+    self
+      .background(
+        .ultraThinMaterial,
+        in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+      .overlay(
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+          .stroke(WGTheme.cardStroke, lineWidth: 0.5))
+      .shadow(color: Color.primary.opacity(0.06), radius: 16, x: 0, y: 6)
+  }
+
+  func wgScreen() -> some View {
+    self
+      .background(WGBackground())
+      .tint(.primary)
+      .toolbar(.hidden, for: .navigationBar)
+  }
+}
+
+private struct WGPressStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .scaleEffect(configuration.isPressed ? 0.97 : 1)
+      .opacity(configuration.isPressed ? 0.85 : 1)
+      .animation(.spring(response: 0.28, dampingFraction: 0.8),
+                 value: configuration.isPressed)
+  }
+}
+
+// MARK: - Home (WorkFile HomeView structure, adapted)
 
 struct FlagFlipperView: View {
   @ObservedObject private var access = AccessController.shared
@@ -52,6 +234,7 @@ struct FlagFlipperView: View {
   @State private var changedOnly = false
   @State private var showingAddFlag = false
   @State private var showingCredits = false
+  @State private var showingTutorial = false
   @AppStorage("wgIntroducingDone") private var introducingDone = false
   @State private var showingIntroducing = false
 
@@ -68,69 +251,134 @@ struct FlagFlipperView: View {
   }
 
   var body: some View {
-    ZStack {
-      SpaceBackground()
+    ScrollViewReader { proxy in
       ScrollView {
-        LazyVStack(alignment: .leading, spacing: 12) {
-          headerCard
-          sectionHeader("Access")
-          statusCard
-          sectionHeader("Search")
-          controlsCard
-          flagsHeader
-          if visible.isEmpty {
-            GlassCard {
-              VStack(spacing: 6) {
-                Image(systemName: "moon.stars")
-                  .font(.title2)
-                  .foregroundStyle(Space.accent)
-                Text("No flags match")
-                  .font(.headline)
-                  .foregroundStyle(Space.ink)
-                Text("Try a different search, or turn off the forced-only filter.")
-                  .font(.caption)
-                  .foregroundStyle(Space.subtext)
-                  .multilineTextAlignment(.center)
+        LazyVStack(alignment: .leading, spacing: 18) {
+          HStack(alignment: .top) {
+            WGHeader(title: "WorkGlass",
+                     subtitle: "Browse and force system feature flags.")
+            Spacer()
+            Button { showingAddFlag = true } label: {
+              WGIconBubble(systemImage: "plus", size: 40)
+            }
+            .disabled(!access.isReady || store.isBusy || store.needsOwnershipRepair)
+            .accessibilityLabel("Add custom flag")
+            Button { showingTutorial = true } label: {
+              WGIconBubble(systemImage: "book.fill", size: 40)
+            }
+            .accessibilityLabel("Tutorial")
+            Button { store.refresh() } label: {
+              WGIconBubble(systemImage: "arrow.clockwise", size: 40)
+            }
+            .accessibilityLabel("Refresh flags")
+          }
+
+          WGSectionLabel(title: "Quick Access")
+          LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: 14),
+                      GridItem(.flexible(), spacing: 14)],
+            spacing: 14
+          ) {
+            quickTile(
+              title: "Disable Solarium",
+              subtitle: "Go to Disable Solarium",
+              icon: "circle.lefthalf.filled"
+            ) {
+              // Jump only: filter to Solarium results, never auto-force.
+              changedOnly = false
+              search = "Solarium"
+              withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                proxy.scrollTo("flags-top", anchor: .top)
               }
-              .frame(maxWidth: .infinity)
+            }
+            quickTile(
+              title: access.isReady ? "Access Ready" : "Prepare Access",
+              subtitle: access.isReady ? "Flags can be changed" : "Tap to prepare access",
+              icon: "key.fill"
+            ) {
+              if !access.isReady && !access.isWorking && DeviceGate.isSupported {
+                access.prepare()
+              }
+            }
+            quickTile(
+              title: "\(store.liveDomainCount) Domains",
+              subtitle: "\(store.records.count) flags",
+              icon: "square.grid.2x2.fill"
+            ) {
+              changedOnly = false
+              search = ""
+              withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                proxy.scrollTo("flags-top", anchor: .top)
+              }
+            }
+            quickTile(
+              title: "\(forcedCount) Forced",
+              subtitle: "Show forced values only",
+              icon: "checkmark.circle.fill"
+            ) {
+              changedOnly = true
+              search = ""
+              withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                proxy.scrollTo("flags-top", anchor: .top)
+              }
+            }
+          }
+          Text("Restart affected apps or the device after changing a flag.")
+            .font(.caption)
+            .foregroundStyle(WGTheme.faintText)
+            .padding(.leading, 6)
+
+          WGSectionLabel(title: "Access")
+          statusCard
+
+          WGSectionLabel(title: "Search")
+          WGCard {
+            WGField(placeholder: "Flag or domain", text: $search,
+                    systemImage: "magnifyingglass")
+            Toggle(isOn: $changedOnly) {
+              Text("Show forced values only")
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+            }
+            .tint(.primary)
+          }
+
+          HStack(spacing: 10) {
+            WGSectionLabel(title: "Flags")
+            WGBadge(title: "\(visible.count)")
+            if store.isBusy { ProgressView() }
+          }
+          .id("flags-top")
+
+          if visible.isEmpty {
+            WGCard {
+              Text("No flags match")
+                .font(.headline)
+                .foregroundStyle(.primary)
+              Text("Try a different search, or turn off the forced-only filter.")
+                .font(.caption)
+                .foregroundStyle(WGTheme.secondaryText)
             }
           } else {
             ForEach(visible) { record in
               flagCard(record)
             }
           }
-          sectionHeader("About")
+
+          WGSectionLabel(title: "About")
           creditsCard
-          Text("Restart affected apps or the device after changing a flag.")
-            .font(.caption2)
-            .foregroundStyle(Color.white.opacity(0.65))
-            .multilineTextAlignment(.center)
-            .padding(.top, 2)
-            .padding(.bottom, 24)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
+        .padding(.horizontal, 18)
+        .padding(.bottom, 24)
       }
     }
-    .navigationTitle("WorkGlass")
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbarColorScheme(.dark, for: .navigationBar)
-    .toolbarBackground(.hidden, for: .navigationBar)
-    .tint(Space.cyan)
-    .toolbar {
-      ToolbarItem(placement: .primaryAction) {
-        Button("Add Flag", systemImage: "plus.circle.fill") { showingAddFlag = true }
-          .disabled(!access.isReady || store.isBusy || store.needsOwnershipRepair)
-          .accessibilityLabel("Add custom flag")
-      }
-      ToolbarItem(placement: .primaryAction) {
-        Button("Refresh", systemImage: "arrow.clockwise") { store.refresh() }
-          .accessibilityLabel("Refresh flags")
-      }
-    }
+    .wgScreen()
     .fullScreenCover(isPresented: $showingIntroducing) {
       IntroducingView { introducingDone = true; showingIntroducing = false }
         .interactiveDismissDisabled(true)
+    }
+    .sheet(isPresented: $showingTutorial) {
+      TutorialView()
     }
     .sheet(isPresented: $showingAddFlag) {
       AddCustomFlagView(store: store)
@@ -142,237 +390,105 @@ struct FlagFlipperView: View {
     .onChange(of: access.isReady) { _, ready in if ready { store.refresh() } }
   }
 
-  private func sectionHeader(_ title: String) -> some View {
-    Text(title.uppercased())
-      .font(.caption.weight(.bold))
-      .tracking(1.2)
-      .foregroundStyle(Color.white.opacity(0.75))
-      .padding(.leading, 4)
-      .padding(.top, 8)
-  }
-
-  // MARK: - Header
-
-  private var headerCard: some View {
-    GlassCard {
-      HStack(spacing: 16) {
-        Image("WGLogo")
-          .resizable()
-          .scaledToFit()
-          .frame(width: 76, height: 76)
-          .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-          .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-              .strokeBorder(Space.cardBorder, lineWidth: 1))
-          .shadow(color: Color.black.opacity(0.35), radius: 14, y: 6)
-        VStack(alignment: .leading, spacing: 5) {
-          Text("WorkGlass")
-            .font(.system(size: 30, weight: .bold, design: .rounded))
-            .foregroundStyle(Space.ink)
-          Text("Feature Flags")
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Space.accent)
-          HStack(spacing: 6) {
-            Circle()
-              .fill(access.isReady ? Color.black : Color(white: 0.6))
-              .frame(width: 8, height: 8)
-            Text(access.isReady ? "Access ready" : "Access not prepared")
-              .font(.caption.weight(.medium))
-              .foregroundStyle(Space.subtext)
-          }
+  private func quickTile(
+    title: String, subtitle: String, icon: String,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      VStack(alignment: .leading, spacing: 10) {
+        WGIconBubble(systemImage: icon, size: 48)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(title)
+            .font(.headline)
+            .foregroundStyle(.primary)
+            .multilineTextAlignment(.leading)
+          Text(subtitle)
+            .font(.caption)
+            .foregroundStyle(WGTheme.secondaryText)
+            .multilineTextAlignment(.leading)
         }
-        Spacer(minLength: 0)
       }
-      HStack(spacing: 10) {
-        statPill(value: "\(store.liveDomainCount)", label: "live domains")
-        statPill(value: "\(store.records.count)", label: "flags")
-        statPill(value: "\(forcedCount)", label: "forced")
-      }
-      .padding(.top, 14)
+      .padding(16)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .wgFrosted(cornerRadius: 20)
     }
-  }
-
-  private func statPill(value: String, label: String) -> some View {
-    VStack(spacing: 1) {
-      Text(value)
-        .font(.headline)
-        .foregroundStyle(Space.ink)
-      Text(label)
-        .font(.caption2)
-        .foregroundStyle(Space.subtext)
-    }
-    .frame(maxWidth: .infinity)
-    .padding(.vertical, 9)
-    .background(
-      RoundedRectangle(cornerRadius: 14, style: .continuous)
-        .fill(Color.white.opacity(0.55))
-        .overlay(
-          RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
+    .buttonStyle(WGPressStyle())
   }
 
   // MARK: - Status / access
 
   private var statusCard: some View {
-    GlassCard {
-      VStack(alignment: .leading, spacing: 10) {
-        Text(store.message)
-          .font(.subheadline)
-          .foregroundStyle(Space.ink)
-        if !access.isReady {
-          Button {
-            access.prepare()
-          } label: {
-            HStack {
-              if access.isWorking {
-                ProgressView().tint(.white)
-              } else {
-                Image(systemName: "key.fill")
-              }
-              Text(access.isWorking ? "Preparing Access…" : "Prepare Access")
-                .fontWeight(.semibold)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(
-              RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(LinearGradient(
-                  colors: [Space.violet, Space.magenta],
-                  startPoint: .leading, endPoint: .trailing)))
-            .foregroundStyle(.white)
-          }
-          .disabled(access.isWorking || !DeviceGate.isSupported)
-          .opacity(access.isWorking || !DeviceGate.isSupported ? 0.55 : 1)
-          if access.isWorking {
-            ProgressView(value: access.progress)
-              .tint(Space.accent)
-          }
-          Text(access.message)
-            .font(.caption)
-            .foregroundStyle(Space.subtext)
+    WGCard {
+      Text(store.message)
+        .font(.subheadline)
+        .foregroundStyle(.primary)
+      if !access.isReady {
+        WGPillButton(
+          title: access.isWorking ? "Preparing Access…" : "Prepare Access",
+          systemImage: "key.fill",
+          isBusy: access.isWorking,
+          isEnabled: DeviceGate.isSupported
+        ) {
+          access.prepare()
         }
-        if store.needsOwnershipRepair {
-          Button {
-            store.repairOwnership()
-          } label: {
-            Label("Repair Directory Ownership", systemImage: "wrench.and.screwdriver.fill")
-              .fontWeight(.semibold)
-              .frame(maxWidth: .infinity)
-              .padding(.vertical, 12)
-              .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                  .fill(Color(white: 0.25)))
-              .foregroundStyle(.white)
-          }
-          .disabled(!access.isReady)
-          .opacity(access.isReady ? 1 : 0.55)
+        if access.isWorking {
+          ProgressView(value: access.progress)
+            .tint(.primary)
         }
-        Text("System definitions: \(store.liveDomainCount) live domains. An unspecified default is not an effective-state reading.")
-          .font(.caption2)
-          .foregroundStyle(Space.faint)
+        Text(access.message)
+          .font(.caption)
+          .foregroundStyle(WGTheme.secondaryText)
       }
+      if store.needsOwnershipRepair {
+        WGPillButton(
+          title: "Repair Directory Ownership",
+          systemImage: "wrench.and.screwdriver.fill",
+          isEnabled: access.isReady
+        ) {
+          store.repairOwnership()
+        }
+      }
+      Text("System definitions: \(store.liveDomainCount) live domains. An unspecified default is not an effective-state reading.")
+        .font(.caption)
+        .foregroundStyle(WGTheme.faintText)
     }
   }
 
-  // MARK: - Search / filter
+  // MARK: - Flag rows
 
-  private var controlsCard: some View {
-    GlassCard {
-      VStack(spacing: 12) {
-        HStack(spacing: 9) {
-          Image(systemName: "magnifyingglass")
-            .foregroundStyle(Space.subtext)
-          TextField("Flag or domain", text: $search)
-            .foregroundStyle(Space.ink)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-          if !search.isEmpty {
-            Button {
-              search = ""
-            } label: {
-              Image(systemName: "xmark.circle.fill")
-                .foregroundStyle(Space.subtext)
-            }
-            .accessibilityLabel("Clear search")
-          }
-        }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 11)
-        .background(
-          RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(Color.white.opacity(0.65))
-            .overlay(
-              RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
-        Toggle(isOn: $changedOnly) {
-          Label("Show forced values only", systemImage: "line.3.horizontal.decrease.circle")
-            .font(.subheadline)
-            .foregroundStyle(Space.ink)
-        }
-        .tint(.black)
-      }
-    }
-  }
-
-  private var flagsHeader: some View {
-    HStack {
-      Text("Flags")
-        .font(.title3.weight(.bold))
-        .foregroundStyle(.white)
-      Text("\(visible.count)")
-        .font(.caption.weight(.bold))
-        .foregroundStyle(.white)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(Capsule().fill(Space.violet))
-      Spacer()
-      if store.isBusy {
-        ProgressView().tint(Space.accent)
-      }
-    }
-    .padding(.top, 4)
-  }
-
-  // MARK: - Flag cards
-
-  private func statusStyle(_ state: OverrideState) -> (text: String, color: Color, icon: String) {
+  private func statusStyle(_ state: OverrideState) -> (text: String, filled: Bool) {
     switch state {
-    case .on: return ("Forced on", .black, "checkmark.circle.fill")
-    case .off: return ("Forced off", Color(white: 0.45), "xmark.circle.fill")
-    case .inherited: return ("Use default", Color(white: 0.25), "arrow.uturn.backward.circle.fill")
-    case .unread: return ("Not read", Color(white: 0.65), "questionmark.circle.fill")
+    case .on: return ("Forced on", true)
+    case .off: return ("Forced off", true)
+    case .inherited: return ("Use default", false)
+    case .unread: return ("Not read", false)
     }
   }
 
   @ViewBuilder
   private func flagCard(_ record: FlagRecord) -> some View {
     let style = statusStyle(record.override)
-    GlassCard {
+    WGCard {
       HStack(alignment: .center, spacing: 12) {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 4) {
           Text(record.key.name)
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Space.ink)
+            .font(.headline)
+            .foregroundStyle(.primary)
             .textSelection(.enabled)
           Text(record.key.domain)
             .font(.caption)
-            .foregroundStyle(Space.accent)
+            .foregroundStyle(WGTheme.secondaryText)
             .textSelection(.enabled)
-          HStack(spacing: 6) {
-            Label(style.text, systemImage: style.icon)
-              .font(.caption2.weight(.bold))
-              .foregroundStyle(.white)
-              .padding(.horizontal, 8)
-              .padding(.vertical, 3)
-              .background(Capsule().fill(style.color.opacity(0.75)))
+          HStack(spacing: 8) {
+            WGBadge(title: style.text, filled: style.filled)
             Text("Definition: \(record.defaultLabel)")
-              .font(.caption2)
-              .foregroundStyle(Space.subtext)
+              .font(.caption)
+              .foregroundStyle(WGTheme.secondaryText)
           }
           if let phase = record.developmentPhase {
             Text("Phase: \(phase)")
-              .font(.caption2)
-              .foregroundStyle(Space.faint)
+              .font(.caption)
+              .foregroundStyle(WGTheme.faintText)
           }
         }
         Spacer(minLength: 0)
@@ -387,9 +503,7 @@ struct FlagFlipperView: View {
             store.set(record.key, enabled: nil)
           }
         } label: {
-          Image(systemName: "ellipsis.circle.fill")
-            .font(.title2)
-            .foregroundStyle(Space.accent)
+          WGIconBubble(systemImage: "ellipsis", size: 40)
             .accessibilityLabel("Change \(record.key.domain) / \(record.key.name)")
         }
         .disabled(!access.isReady || store.isBusy || store.needsOwnershipRepair)
@@ -401,45 +515,44 @@ struct FlagFlipperView: View {
   // MARK: - Credits
 
   private var creditsCard: some View {
-    GlassCard {
-      VStack(alignment: .leading, spacing: 10) {
-        Button {
-          withAnimation(.easeInOut(duration: 0.2)) { showingCredits.toggle() }
-        } label: {
-          HStack {
-            Label("License & Credits", systemImage: "doc.text.fill")
-              .font(.headline)
-              .foregroundStyle(Space.ink)
-            Spacer()
-            Image(systemName: showingCredits ? "chevron.up" : "chevron.down")
-              .foregroundStyle(Space.subtext)
-          }
+    WGCard {
+      Button {
+        withAnimation(.easeInOut(duration: 0.2)) { showingCredits.toggle() }
+      } label: {
+        HStack {
+          Text("License & Credits")
+            .font(.headline)
+            .foregroundStyle(.primary)
+          Spacer()
+          Image(systemName: showingCredits ? "chevron.up" : "chevron.down")
+            .foregroundStyle(.secondary)
         }
-        if showingCredits {
-          creditRow("Original app", "ios-flagflipper")
-          creditRow("Original author", "RomashkaTea")
-          creditRow("License", "AGPL-3.0")
-          creditRow("Informed by", "LSNguyen")
-          Divider()
-          Link(destination: URL(string: "https://www.tiktok.com/@adnan.120hz")!) {
-            Label("TikTok @adnan.120hz", systemImage: "music.note")
-              .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Space.accent)
-          }
-          Link(destination: URL(string: "https://github.com/adnan120hz")!) {
-            Label("GitHub adnan120hz", systemImage: "chevron.left.forwardslash.chevron.right")
-              .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Space.accent)
-          }
-          Link(destination: URL(string: "https://github.com/adnan120hz/WorkGlass")!) {
-            Label("WorkGlass on GitHub", systemImage: "arrow.up.right.square")
-              .font(.subheadline.weight(.semibold))
-              .foregroundStyle(Space.accent)
-          }
-          Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under the GNU Affero General Public License v3.0. The full license text is in the LICENSE file in the source repository. LSNguyen is credited for informing us about this app.")
-            .font(.caption)
-            .foregroundStyle(Space.subtext)
+      }
+      .buttonStyle(WGPressStyle())
+      if showingCredits {
+        creditRow("Original app", "ios-flagflipper")
+        creditRow("Original author", "RomashkaTea")
+        creditRow("License", "AGPL-3.0")
+        creditRow("Informed by", "LSNguyen")
+        Divider()
+        Link(destination: URL(string: "https://www.tiktok.com/@adnan.120hz")!) {
+          Label("TikTok @adnan.120hz", systemImage: "music.note")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.primary)
         }
+        Link(destination: URL(string: "https://github.com/adnan120hz")!) {
+          Label("GitHub adnan120hz", systemImage: "chevron.left.forwardslash.chevron.right")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.primary)
+        }
+        Link(destination: URL(string: "https://github.com/adnan120hz/WorkGlass")!) {
+          Label("WorkGlass on GitHub", systemImage: "arrow.up.right.square")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.primary)
+        }
+        Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under the GNU Affero General Public License v3.0. The full license text is in the LICENSE file in the source repository. LSNguyen is credited for informing us about this app.")
+          .font(.caption)
+          .foregroundStyle(WGTheme.secondaryText)
       }
     }
   }
@@ -448,14 +561,16 @@ struct FlagFlipperView: View {
     HStack {
       Text(title)
         .font(.subheadline)
-        .foregroundStyle(Space.subtext)
+        .foregroundStyle(WGTheme.secondaryText)
       Spacer()
       Text(value)
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Space.ink)
+        .foregroundStyle(.primary)
     }
   }
 }
+
+// MARK: - Add custom flag
 
 private struct AddCustomFlagView: View {
   @Environment(\.dismiss) private var dismiss
@@ -481,51 +596,33 @@ private struct AddCustomFlagView: View {
 
   var body: some View {
     NavigationStack {
-      ZStack {
-        SpaceBackground()
-        ScrollView {
-          VStack(spacing: 14) {
-            GlassCard {
-              VStack(alignment: .leading, spacing: 14) {
-                Text("Custom Flag")
-                  .font(.headline)
-                  .foregroundStyle(Space.ink)
-                field("Domain (for example: Global)", text: $domain)
-                field("Flag name", text: $name)
-                Picker("Initial override", selection: $enabled) {
-                  Text("Force On").tag(true)
-                  Text("Force Off").tag(false)
-                }
-                .pickerStyle(.segmented)
-              }
+      ScrollView {
+        VStack(alignment: .leading, spacing: 18) {
+          WGHeader(title: "Add Flag", subtitle: "Write a custom feature flag override.")
+          WGSectionLabel(title: "Custom Flag")
+          WGCard {
+            WGField(placeholder: "Domain (for example: Global)",
+                    text: $domain, systemImage: "square.grid.2x2")
+            WGField(placeholder: "Flag name",
+                    text: $name, systemImage: "flag")
+            Picker("Initial override", selection: $enabled) {
+              Text("Force On").tag(true)
+              Text("Force Off").tag(false)
             }
-            GlassCard {
-              VStack(alignment: .leading, spacing: 8) {
-                Text("Writes an override entry to FeatureFlags/Domain/\(trimmedDomain.isEmpty ? "<domain>" : trimmedDomain).plist. The flag does not need an existing system definition.")
-                  .font(.caption)
-                  .foregroundStyle(Space.subtext)
-                if let errorText {
-                  Text(errorText)
-                    .font(.caption)
-                    .foregroundStyle(Color(white: 0.3))
-                }
-              }
+            .pickerStyle(.segmented)
+          }
+          WGCard {
+            Text("Writes an override entry to FeatureFlags/Domain/\(trimmedDomain.isEmpty ? "<domain>" : trimmedDomain).plist. The flag does not need an existing system definition.")
+              .font(.caption)
+              .foregroundStyle(WGTheme.secondaryText)
+            if let errorText {
+              Text(errorText)
+                .font(.caption)
+                .foregroundStyle(.primary)
             }
           }
-          .padding(16)
-        }
-      }
-      .navigationTitle("Add Custom Flag")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbarColorScheme(.dark, for: .navigationBar)
-      .toolbarBackground(.hidden, for: .navigationBar)
-      .tint(Space.accent)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") { dismiss() }
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button("Add") {
+          WGPillButton(title: "Add Flag", systemImage: "plus.circle.fill",
+                       isEnabled: canAdd) {
             guard store.addCustomFlag(
               domain: trimmedDomain, name: trimmedName, enabled: enabled
             ) else {
@@ -534,28 +631,17 @@ private struct AddCustomFlagView: View {
             }
             dismiss()
           }
-          .disabled(!canAdd)
+          WGGhostButton(title: "Cancel") { dismiss() }
         }
+        .padding(.horizontal, 18)
+        .padding(.bottom, 24)
       }
+      .wgScreen()
     }
-  }
-
-  private func field(_ placeholder: String, text: Binding<String>) -> some View {
-    TextField(placeholder, text: text)
-      .foregroundStyle(Space.ink)
-      .textInputAutocapitalization(.never)
-      .autocorrectionDisabled()
-      .padding(.horizontal, 13)
-      .padding(.vertical, 11)
-      .background(
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
-          .fill(Color.white.opacity(0.65))
-          .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-              .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
   }
 }
 
+// MARK: - Introducing
 
 private struct IntroducingView: View {
   @Environment(\.openURL) private var openURL
@@ -563,97 +649,109 @@ private struct IntroducingView: View {
   var onDone: () -> Void
 
   var body: some View {
-    ZStack {
-      SpaceBackground()
-      ScrollView {
-        VStack(spacing: 14) {
-          GlassCard {
-            VStack(spacing: 12) {
-              Image("WGLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 96, height: 96)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-              Text("Introducing WorkGlass")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundStyle(Space.ink)
-                .multilineTextAlignment(.center)
-              Text("Feature Flags for iOS. Browse system feature flags and force them on, off, or back to default. Restart affected apps or the device after changing a flag.")
-                .font(.subheadline)
-                .foregroundStyle(Space.subtext)
-                .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-          }
-          GlassCard {
-            VStack(alignment: .leading, spacing: 12) {
-              Text("BEFORE YOU START")
-                .font(.caption.weight(.bold))
-                .tracking(1.2)
-                .foregroundStyle(Space.faint)
-              Text("Open my TikTok first, then come back and tap Continue.")
-                .font(.subheadline)
-                .foregroundStyle(Space.subtext)
-              Button {
-                openedTikTok = true
-                openURL(URL(string: "https://www.tiktok.com/@adnan.120hz")!)
-              } label: {
-                Label("Open TikTok @adnan.120hz", systemImage: "music.note")
-                  .fontWeight(.semibold)
-                  .frame(maxWidth: .infinity)
-                  .padding(.vertical, 13)
-                  .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                      .fill(Color.black))
-                  .foregroundStyle(.white)
-              }
-              Button {
-                openURL(URL(string: "https://github.com/adnan120hz")!)
-              } label: {
-                Label("GitHub adnan120hz", systemImage: "chevron.left.forwardslash.chevron.right")
-                  .fontWeight(.semibold)
-                  .frame(maxWidth: .infinity)
-                  .padding(.vertical, 13)
-                  .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                      .fill(Color.white.opacity(0.65))
-                      .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                          .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
-                  .foregroundStyle(Space.ink)
-              }
-              Button {
-                onDone()
-              } label: {
-                Text("Continue")
-                  .fontWeight(.semibold)
-                  .frame(maxWidth: .infinity)
-                  .padding(.vertical, 13)
-                  .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                      .fill(LinearGradient(
-                        colors: [Space.violet, Space.magenta],
-                        startPoint: .leading, endPoint: .trailing)))
-                  .foregroundStyle(.white)
-              }
-              .disabled(!openedTikTok)
-              .opacity(openedTikTok ? 1 : 0.45)
-            }
-          }
-          GlassCard {
-            VStack(alignment: .leading, spacing: 8) {
-              Text("LICENSE & CREDITS")
-                .font(.caption.weight(.bold))
-                .tracking(1.2)
-                .foregroundStyle(Space.faint)
-              Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under AGPL-3.0. Informed by: LSNguyen.")
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        WGHeader(title: "Introducing WorkGlass",
+                 subtitle: "Feature Flags for iOS.")
+        WGCard {
+          HStack(spacing: 16) {
+            Image("WGLogo")
+              .resizable()
+              .scaledToFit()
+              .frame(width: 76, height: 76)
+              .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+              Text("WorkGlass")
+                .font(.headline)
+                .foregroundStyle(.primary)
+              Text("Browse system feature flags and force them on, off, or back to default. Restart affected apps or the device after changing a flag.")
                 .font(.caption)
-                .foregroundStyle(Space.subtext)
+                .foregroundStyle(WGTheme.secondaryText)
             }
           }
         }
-        .padding(16)
+        WGSectionLabel(title: "Before You Start")
+        WGCard {
+          Text("Open my TikTok first, then come back and tap Continue.")
+            .font(.subheadline)
+            .foregroundStyle(WGTheme.secondaryText)
+          WGPillButton(title: "Open TikTok @adnan.120hz",
+                       systemImage: "music.note") {
+            openedTikTok = true
+            openURL(URL(string: "https://www.tiktok.com/@adnan.120hz")!)
+          }
+          WGGhostButton(title: "GitHub adnan120hz",
+                        systemImage: "chevron.left.forwardslash.chevron.right") {
+            openURL(URL(string: "https://github.com/adnan120hz")!)
+          }
+          WGPillButton(title: "Continue", isEnabled: openedTikTok) {
+            onDone()
+          }
+        }
+        WGSectionLabel(title: "License & Credits")
+        WGCard {
+          Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under AGPL-3.0. Informed by: LSNguyen.")
+            .font(.caption)
+            .foregroundStyle(WGTheme.secondaryText)
+        }
       }
+      .padding(.horizontal, 18)
+      .padding(.bottom, 24)
     }
+    .wgScreen()
+  }
+}
+
+// MARK: - Tutorial
+
+private struct TutorialView: View {
+  @Environment(\.dismiss) private var dismiss
+
+  private let steps = [
+    "Search Solarium",
+    "Find Solarium SwiftUI",
+    "Force off",
+    "Restart",
+    "Yeay",
+  ]
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        HStack(alignment: .top) {
+          WGHeader(title: "Tutorial", subtitle: "Disable Solarium in 5 steps.")
+          Spacer()
+          Button { dismiss() } label: {
+            WGIconBubble(systemImage: "xmark", size: 40)
+          }
+          .accessibilityLabel("Close tutorial")
+        }
+        WGSectionLabel(title: "Disable Solarium")
+        WGCard {
+          ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+            HStack(spacing: 14) {
+              ZStack {
+                Circle().fill(.ultraThinMaterial)
+                Circle().stroke(WGTheme.cardStroke, lineWidth: 0.5)
+                Text("\(index + 1)")
+                  .font(.headline)
+                  .foregroundStyle(.primary)
+              }
+              .frame(width: 40, height: 40)
+              Text(step)
+                .font(.headline)
+                .foregroundStyle(.primary)
+              Spacer()
+            }
+            if index < steps.count - 1 {
+              Divider().padding(.leading, 54)
+            }
+          }
+        }
+      }
+      .padding(.horizontal, 18)
+      .padding(.bottom, 24)
+    }
+    .wgScreen()
   }
 }
