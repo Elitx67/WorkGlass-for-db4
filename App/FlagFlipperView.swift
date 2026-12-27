@@ -735,6 +735,7 @@ struct FlagFlipperView: View {
         creditRow("License", "AGPL-3.0")
         creditRow("Informed by", "LSNguyen")
         creditRow("iPhone 17 crash report", "LSNguyen")
+        creditRow("App name suggestion", "LSNguyen")
         creditRow("iOS 15 Lock Screen tip", "WintechYT")
         creditRow("WorkGlass developer", "Adnan")
         Divider()
@@ -753,7 +754,7 @@ struct FlagFlipperView: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
         }
-        Text("WorkGlass is a fork of ios-flagflipper, the feature-flag flipper app by RomashkaTea, used under the GNU Affero General Public License v3.0 (AGPL-3.0). The full license text is in the LICENSE file in the source repository. LSNguyen informed Adnan that feature flags are available on iOS 27 and reported the iPhone 17 crash issue. WintechYT shared the iOS 15 Lock Screen (Autobahn) tip. WorkGlass is developed by Adnan.")
+        Text("WorkGlass is a fork of ios-flagflipper, the feature-flag flipper app by RomashkaTea, used under the GNU Affero General Public License v3.0 (AGPL-3.0). The full license text is in the LICENSE file in the source repository. LSNguyen informed Adnan that feature flags are available on iOS 27, reported the iPhone 17 crash issue, and suggested the app name WorkGlass. WintechYT shared the iOS 15 Lock Screen (Autobahn) tip. WorkGlass is developed by Adnan.")
           .font(.caption)
           .foregroundStyle(WGTheme.secondaryText)
         }
@@ -903,7 +904,7 @@ private struct IntroducingView: View {
         WGSectionLabel(title: "License & Credits")
           .wgBlurAppear(delay: 0.15)
         WGCard {
-          Text("WorkGlass uses ios-flagflipper by RomashkaTea as its main engine, under AGPL-3.0. Informed by: LSNguyen, who also reported the iPhone 17 crash issue. iOS 15 Lock Screen tip by WintechYT.")
+          Text("WorkGlass uses ios-flagflipper by RomashkaTea as its main engine, under AGPL-3.0. Informed by: LSNguyen, who also reported the iPhone 17 crash issue and suggested the name WorkGlass. iOS 15 Lock Screen tip by WintechYT.")
             .font(.caption)
             .foregroundStyle(WGTheme.secondaryText)
         }
