@@ -422,18 +422,6 @@ struct FlagFlipperView: View {
             subtitle: "ShareSheetSolarium",
             icon: "square.and.arrow.up.fill"
           ) { jump(proxy, guide: "shareGlass", search: "ShareSheetSolarium") }
-          quickTile(
-            title: "License & Credits",
-            subtitle: "RomashkaTea, LSNguyen, WintechYT, Adnan",
-            icon: "doc.text.fill"
-          ) {
-            showingCredits = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-              withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-                proxy.scrollTo("credits", anchor: .top)
-              }
-            }
-          }
           Text("Restart affected apps or the device after changing a flag.")
             .font(.caption)
             .foregroundStyle(WGTheme.faintText)
