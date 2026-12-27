@@ -286,6 +286,7 @@ struct FlagFlipperView: View {
   @ObservedObject private var access = AccessController.shared
   @StateObject private var store = FlagStore()
   @State private var search = ""
+  @State private var oldStatusBarOnly = false
   @State private var changedOnly = false
   @State private var showingAddFlag = false
   @State private var showingCredits = false
@@ -296,6 +297,10 @@ struct FlagFlipperView: View {
   private var visible: [FlagRecord] {
     store.records.filter { record in
       (!changedOnly || record.override == .on || record.override == .off)
+        && (!oldStatusBarOnly
+          || (record.key.domain == "SpringBoard"
+            && (record.key.name == "Speakeasy"
+              || record.key.name == "SpeakeasyNewStatusBar")))
         && (search.isEmpty || record.key.domain.localizedCaseInsensitiveContains(search)
           || record.key.name.localizedCaseInsensitiveContains(search))
     }
@@ -344,6 +349,7 @@ struct FlagFlipperView: View {
             ) {
               // Jump only: filter to Solarium results, never auto-force.
               changedOnly = false
+              oldStatusBarOnly = false
               search = "Solarium"
               withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                 proxy.scrollTo("flags-top", anchor: .top)
@@ -364,6 +370,7 @@ struct FlagFlipperView: View {
               icon: "square.grid.2x2.fill"
             ) {
               changedOnly = false
+              oldStatusBarOnly = false
               search = ""
               withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                 proxy.scrollTo("flags-top", anchor: .top)
@@ -375,10 +382,24 @@ struct FlagFlipperView: View {
               icon: "checkmark.circle.fill"
             ) {
               changedOnly = true
+              oldStatusBarOnly = false
               search = ""
               withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                 proxy.scrollTo("flags-top", anchor: .top)
               }
+            }
+          }
+          quickTile(
+            title: "Old Status Bar Icon",
+            subtitle: "Speakeasy + SpeakeasyNewStatusBar",
+            icon: "battery.100"
+          ) {
+            // Jump only: show exactly the two Speakeasy flags, never auto-force.
+            changedOnly = false
+            oldStatusBarOnly = true
+            search = "Speakeasy"
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+              proxy.scrollTo("flags-top", anchor: .top)
             }
           }
           Text("Restart affected apps or the device after changing a flag.")
@@ -455,6 +476,9 @@ struct FlagFlipperView: View {
       if !introducingDone { showingIntroducing = true }
     }
     .onChange(of: access.isReady) { _, ready in if ready { store.refresh() } }
+    .onChange(of: search) { _, value in
+      if value != "Speakeasy" { oldStatusBarOnly = false }
+    }
   }
 
   private func quickTile(
@@ -777,7 +801,7 @@ private struct IntroducingView: View {
         WGSectionLabel(title: "License & Credits")
           .wgBlurAppear(delay: 0.15)
         WGCard {
-          Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under AGPL-3.0. Informed by: LSNguyen.")
+          Text("WorkGlass uses ios-flagflipper by RomashkaTea as its main engine, under AGPL-3.0. Informed by: LSNguyen.")
             .font(.caption)
             .foregroundStyle(WGTheme.secondaryText)
         }
