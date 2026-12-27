@@ -4,43 +4,25 @@ import SwiftUI
 // FlagStore / AccessController / FlagStorage and is untouched by this view.
 
 private enum Space {
-  static let deep = Color(red: 0.03, green: 0.02, blue: 0.10)
-  static let navy = Color(red: 0.05, green: 0.06, blue: 0.22)
-  static let violet = Color(red: 0.24, green: 0.10, blue: 0.45)
-  static let magenta = Color(red: 0.45, green: 0.13, blue: 0.55)
-  static let cyan = Color(red: 0.25, green: 0.75, blue: 1.0)
-  static let card = Color.white.opacity(0.78)
-  static let cardBorder = Color.white.opacity(0.65)
-  static let ink = Color(red: 0.07, green: 0.07, blue: 0.14)
-  static let subtext = Color(red: 0.32, green: 0.32, blue: 0.42)
-  static let faint = Color(red: 0.48, green: 0.48, blue: 0.58)
-  static let accent = Color(red: 0.35, green: 0.16, blue: 0.85)
+  static let deep = Color.black
+  static let navy = Color(white: 0.08)
+  static let violet = Color(white: 0.15)
+  static let magenta = Color(white: 0.25)
+  static let cyan = Color.white
+  static let card = Color.white.opacity(0.82)
+  static let cardBorder = Color.white.opacity(0.7)
+  static let ink = Color.black
+  static let subtext = Color(white: 0.38)
+  static let faint = Color(white: 0.55)
+  static let accent = Color.black
 }
 
 private struct SpaceBackground: View {
   var body: some View {
-    ZStack {
-      LinearGradient(
-        colors: [Space.deep, Space.navy, Space.violet, Space.deep],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
-      RadialGradient(
-        colors: [Space.magenta.opacity(0.45), .clear],
-        center: UnitPoint(x: 0.85, y: 0.08), startRadius: 10, endRadius: 420)
-      RadialGradient(
-        colors: [Space.cyan.opacity(0.28), .clear],
-        center: UnitPoint(x: 0.08, y: 0.30), startRadius: 10, endRadius: 380)
-      GeometryReader { geo in
-        ForEach(0..<90, id: \.self) { i in
-          let seed = Double((i * 2654435761) % 10000) / 10000.0
-          let seed2 = Double((i * 40503 + 12345) % 10000) / 10000.0
-          Circle()
-            .fill(Color.white.opacity(0.25 + seed * 0.65))
-            .frame(width: seed > 0.9 ? 2.4 : 1.3, height: seed > 0.9 ? 2.4 : 1.3)
-            .position(x: seed * geo.size.width, y: seed2 * geo.size.height)
-        }
-      }
-    }
-    .ignoresSafeArea()
+    LinearGradient(
+      colors: [Color(white: 0.16), Color.black, Color(white: 0.10)],
+      startPoint: .top, endPoint: .bottom)
+      .ignoresSafeArea()
   }
 }
 
@@ -182,7 +164,7 @@ struct FlagFlipperView: View {
           .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
               .strokeBorder(Space.cardBorder, lineWidth: 1))
-          .shadow(color: Space.violet.opacity(0.8), radius: 14, y: 6)
+          .shadow(color: Color.black.opacity(0.35), radius: 14, y: 6)
         VStack(alignment: .leading, spacing: 5) {
           Text("WorkGlass")
             .font(.system(size: 30, weight: .bold, design: .rounded))
@@ -192,7 +174,7 @@ struct FlagFlipperView: View {
             .foregroundStyle(Space.accent)
           HStack(spacing: 6) {
             Circle()
-              .fill(access.isReady ? Color.green : Color.orange)
+              .fill(access.isReady ? Color.black : Color(white: 0.6))
               .frame(width: 8, height: 8)
             Text(access.isReady ? "Access ready" : "Access not prepared")
               .font(.caption.weight(.medium))
@@ -279,7 +261,7 @@ struct FlagFlipperView: View {
               .padding(.vertical, 12)
               .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                  .fill(Color.orange.opacity(0.85)))
+                  .fill(Color(white: 0.25)))
               .foregroundStyle(.white)
           }
           .disabled(!access.isReady)
@@ -327,7 +309,7 @@ struct FlagFlipperView: View {
             .font(.subheadline)
             .foregroundStyle(Space.ink)
         }
-        .tint(Space.magenta)
+        .tint(.black)
       }
     }
   }
@@ -355,10 +337,10 @@ struct FlagFlipperView: View {
 
   private func statusStyle(_ state: OverrideState) -> (text: String, color: Color, icon: String) {
     switch state {
-    case .on: return ("Forced on", .green, "checkmark.circle.fill")
-    case .off: return ("Forced off", .red, "xmark.circle.fill")
-    case .inherited: return ("Use default", Space.cyan, "arrow.uturn.backward.circle.fill")
-    case .unread: return ("Not read", .orange, "questionmark.circle.fill")
+    case .on: return ("Forced on", .black, "checkmark.circle.fill")
+    case .off: return ("Forced off", Color(white: 0.45), "xmark.circle.fill")
+    case .inherited: return ("Use default", Color(white: 0.25), "arrow.uturn.backward.circle.fill")
+    case .unread: return ("Not read", Color(white: 0.65), "questionmark.circle.fill")
     }
   }
 
@@ -525,7 +507,7 @@ private struct AddCustomFlagView: View {
                 if let errorText {
                   Text(errorText)
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Color(white: 0.3))
                 }
               }
             }
