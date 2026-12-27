@@ -24,16 +24,6 @@ private struct WGBackground: View {
       LinearGradient(
         colors: [WGTheme.background, Color(uiColor: .systemBackground)],
         startPoint: .top, endPoint: .bottom)
-      Circle()
-        .fill(Color.primary.opacity(0.07))
-        .frame(width: 340, height: 340)
-        .blur(radius: 70)
-        .offset(x: 150, y: -320)
-      Circle()
-        .fill(Color.primary.opacity(0.05))
-        .frame(width: 300, height: 300)
-        .blur(radius: 70)
-        .offset(x: -160, y: 340)
     }
     .ignoresSafeArea()
   }
@@ -210,9 +200,6 @@ private struct WGBadge: View {
         filled ? AnyShapeStyle(WGTheme.accent) : AnyShapeStyle(.ultraThinMaterial),
         in: Capsule())
       .overlay(Capsule().stroke(WGTheme.cardStroke, lineWidth: 0.5))
-      .contentTransition(.numericText())
-      .animation(.spring(response: 0.35, dampingFraction: 0.85), value: title)
-      .animation(.spring(response: 0.35, dampingFraction: 0.85), value: filled)
   }
 }
 
@@ -220,7 +207,7 @@ private extension View {
   func wgFrosted(cornerRadius: CGFloat = 20) -> some View {
     self
       .background(
-        .ultraThinMaterial,
+        Color(uiColor: .secondarySystemGroupedBackground),
         in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
       .overlay(
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -229,7 +216,6 @@ private extension View {
               colors: [Color.white.opacity(0.35), WGTheme.cardStroke],
               startPoint: .top, endPoint: .bottom),
             lineWidth: 0.5))
-      .shadow(color: Color.primary.opacity(0.06), radius: 16, x: 0, y: 6)
   }
 
   /// Gaussian blur-in from WorkFile (WFBlurAppear): blur + fade +
@@ -287,6 +273,8 @@ struct FlagFlipperView: View {
   @StateObject private var store = FlagStore()
   @State private var search = ""
   @State private var oldStatusBarOnly = false
+  @State private var visibleLimit = 60
+  @State private var copiedText: String? = nil
   @State private var changedOnly = false
   @State private var showingAddFlag = false
   @State private var showingCredits = false
@@ -311,6 +299,7 @@ struct FlagFlipperView: View {
   }
 
   var body: some View {
+    let visibleRecords = visible
     ScrollViewReader { proxy in
       ScrollView {
         LazyVStack(alignment: .leading, spacing: 18) {
@@ -428,7 +417,7 @@ struct FlagFlipperView: View {
 
           HStack(spacing: 10) {
             WGSectionLabel(title: "Flags")
-            WGBadge(title: "\(visible.count)")
+            WGBadge(title: "\(visibleRecords.count)")
             if store.isBusy {
               ProgressView()
                 .transition(.opacity)
@@ -436,7 +425,7 @@ struct FlagFlipperView: View {
           }
           .id("flags-top")
 
-          if visible.isEmpty {
+          if visibleRecords.isEmpty && !oldStatusBarOnly {
             WGCard(animated: false) {
               Text("No flags match")
                 .font(.headline)
@@ -447,8 +436,17 @@ struct FlagFlipperView: View {
             }
             .wgAppear()
           } else {
-            ForEach(visible) { record in
+            if oldStatusBarOnly { manualSpeakeasyCard }
+            ForEach(Array(visibleRecords.prefix(visibleLimit))) { record in
               flagCard(record)
+            }
+            if visibleRecords.count > visibleLimit {
+              WGPillButton(
+                title: "Show More (\(visibleRecords.count - visibleLimit) more)",
+                systemImage: "chevron.down"
+              ) {
+                visibleLimit += 60
+              }
             }
           }
         }
@@ -477,8 +475,10 @@ struct FlagFlipperView: View {
     }
     .onChange(of: access.isReady) { _, ready in if ready { store.refresh() } }
     .onChange(of: search) { _, value in
+      visibleLimit = 60
       if value != "Speakeasy" { oldStatusBarOnly = false }
     }
+    .onChange(of: changedOnly) { _, _ in visibleLimit = 60 }
   }
 
   private func quickTile(
@@ -570,11 +570,9 @@ struct FlagFlipperView: View {
           Text(record.key.name)
             .font(.headline)
             .foregroundStyle(.primary)
-            .textSelection(.enabled)
           Text(record.key.domain)
             .font(.caption)
             .foregroundStyle(WGTheme.secondaryText)
-            .textSelection(.enabled)
           HStack(spacing: 8) {
             WGBadge(title: style.text, filled: style.filled)
             Text("Definition: \(record.defaultLabel)")
@@ -604,6 +602,40 @@ struct FlagFlipperView: View {
         }
         .disabled(!access.isReady || store.isBusy || store.needsOwnershipRepair)
         .opacity(!access.isReady || store.isBusy || store.needsOwnershipRepair ? 0.35 : 1)
+      }
+    }
+  }
+
+
+  private var manualSpeakeasyCard: some View {
+    WGCard(animated: false) {
+      Text("Speakeasy (manual)")
+        .font(.headline)
+        .foregroundStyle(.primary)
+      Text("The base Speakeasy flag has no system definition, so it does not appear in the list. Add it manually: tap + at the top, paste the domain and flag name below, choose Force Off, then Add Flag.")
+        .font(.caption)
+        .foregroundStyle(WGTheme.secondaryText)
+      Text("Domain: SpringBoard")
+        .font(.subheadline.monospaced())
+        .textSelection(.enabled)
+      Text("Flag: Speakeasy")
+        .font(.subheadline.monospaced())
+        .textSelection(.enabled)
+      HStack(spacing: 10) {
+        WGPillButton(
+          title: copiedText == "SpringBoard" ? "Copied" : "Copy Domain",
+          systemImage: "doc.on.doc"
+        ) {
+          UIPasteboard.general.string = "SpringBoard"
+          copiedText = "SpringBoard"
+        }
+        WGPillButton(
+          title: copiedText == "Speakeasy" ? "Copied" : "Copy Flag",
+          systemImage: "doc.on.doc"
+        ) {
+          UIPasteboard.general.string = "Speakeasy"
+          copiedText = "Speakeasy"
+        }
       }
     }
   }
