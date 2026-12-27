@@ -389,6 +389,9 @@ struct FlagFlipperView: View {
           WGSectionLabel(title: "Access")
           statusCard
 
+          WGSectionLabel(title: "About")
+          creditsCard
+
           WGSectionLabel(title: "Search")
           WGCard {
             WGField(placeholder: "Flag or domain", text: $search,
@@ -427,9 +430,6 @@ struct FlagFlipperView: View {
               flagCard(record)
             }
           }
-
-          WGSectionLabel(title: "About")
-          creditsCard
         }
         .padding(.horizontal, 18)
         .padding(.bottom, 24)
@@ -610,6 +610,7 @@ struct FlagFlipperView: View {
         creditRow("Original author", "RomashkaTea")
         creditRow("License", "AGPL-3.0")
         creditRow("Informed by", "LSNguyen")
+        creditRow("WorkGlass developer", "Adnan")
         Divider()
         Link(destination: URL(string: "https://www.tiktok.com/@adnan.120hz")!) {
           Label("TikTok @adnan.120hz", systemImage: "music.note")
@@ -626,7 +627,7 @@ struct FlagFlipperView: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
         }
-        Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under the GNU Affero General Public License v3.0. The full license text is in the LICENSE file in the source repository. LSNguyen is credited for informing us about this app.")
+        Text("WorkGlass is a fork of ios-flagflipper, the feature-flag flipper app by RomashkaTea, used under the GNU Affero General Public License v3.0 (AGPL-3.0). The full license text is in the LICENSE file in the source repository. LSNguyen informed Adnan that feature flags are available on iOS 27. WorkGlass is developed by Adnan.")
           .font(.caption)
           .foregroundStyle(WGTheme.secondaryText)
         }
