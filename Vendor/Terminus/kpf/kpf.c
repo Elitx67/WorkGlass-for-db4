@@ -476,9 +476,9 @@ static int kpf_ane_geometry(KPFContext *c, KPFResult *r) {
     for (unsigned i = 0; i < nAll && !helper; ++i) {
         uint64_t end = function_end(&code, allFns[i]);
         for (unsigned j = 0; j < nBind && !helper; ++j) {
-            uint64_t sites[8];
-            unsigned n = call_sites(&code, bindFns[j], allFns[i], end, sites, 8);
-            if (!n || n > 8) continue;
+            uint64_t sites[32];
+            unsigned n = call_sites(&code, bindFns[j], allFns[i], end, sites, 32);
+            if (!n || n > 32) continue;
             uint32_t offset = 0;
             int consistent = 1;
             for (unsigned k = 0; k < n && consistent; ++k) {
@@ -488,7 +488,7 @@ static int kpf_ane_geometry(KPFContext *c, KPFResult *r) {
                     uint64_t a = sites[k] - 4ull * back;
                     if (a < allFns[i]) break;
                     uint32_t w = insn_at(&code, a);
-                    if (is_bl(w)) break;
+                   // if (is_bl(w)) break;
                     if ((w & 0xff8003ffu) == 0x910003e2u) {  // ADD X2, SP, #
                         found = (uint32_t)add_imm_value(w);
                         have = 1;
