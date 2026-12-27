@@ -1,19 +1,109 @@
 {
   "images": [
     {
-      "filename": "AppIcon.png",
+      "filename": "iphone-AppIcon-20x20@2x.png",
       "idiom": "iphone",
-      "scale": "1x",
-      "size": "1024x1024"
+      "scale": "2x",
+      "size": "20x20"
     },
     {
-      "filename": "AppIcon.png",
+      "filename": "iphone-AppIcon-20x20@3x.png",
+      "idiom": "iphone",
+      "scale": "3x",
+      "size": "20x20"
+    },
+    {
+      "filename": "iphone-AppIcon-29x29@2x.png",
+      "idiom": "iphone",
+      "scale": "2x",
+      "size": "29x29"
+    },
+    {
+      "filename": "iphone-AppIcon-29x29@3x.png",
+      "idiom": "iphone",
+      "scale": "3x",
+      "size": "29x29"
+    },
+    {
+      "filename": "iphone-AppIcon-40x40@2x.png",
+      "idiom": "iphone",
+      "scale": "2x",
+      "size": "40x40"
+    },
+    {
+      "filename": "iphone-AppIcon-40x40@3x.png",
+      "idiom": "iphone",
+      "scale": "3x",
+      "size": "40x40"
+    },
+    {
+      "filename": "iphone-AppIcon-60x60@2x.png",
+      "idiom": "iphone",
+      "scale": "2x",
+      "size": "60x60"
+    },
+    {
+      "filename": "iphone-AppIcon-60x60@3x.png",
+      "idiom": "iphone",
+      "scale": "3x",
+      "size": "60x60"
+    },
+    {
+      "filename": "ipad-AppIcon-20x20@1x.png",
       "idiom": "ipad",
       "scale": "1x",
-      "size": "1024x1024"
+      "size": "20x20"
     },
     {
-      "filename": "AppIcon.png",
+      "filename": "ipad-AppIcon-20x20@2x.png",
+      "idiom": "ipad",
+      "scale": "2x",
+      "size": "20x20"
+    },
+    {
+      "filename": "ipad-AppIcon-29x29@1x.png",
+      "idiom": "ipad",
+      "scale": "1x",
+      "size": "29x29"
+    },
+    {
+      "filename": "ipad-AppIcon-29x29@2x.png",
+      "idiom": "ipad",
+      "scale": "2x",
+      "size": "29x29"
+    },
+    {
+      "filename": "ipad-AppIcon-40x40@1x.png",
+      "idiom": "ipad",
+      "scale": "1x",
+      "size": "40x40"
+    },
+    {
+      "filename": "ipad-AppIcon-40x40@2x.png",
+      "idiom": "ipad",
+      "scale": "2x",
+      "size": "40x40"
+    },
+    {
+      "filename": "ipad-AppIcon-76x76@1x.png",
+      "idiom": "ipad",
+      "scale": "1x",
+      "size": "76x76"
+    },
+    {
+      "filename": "ipad-AppIcon-76x76@2x.png",
+      "idiom": "ipad",
+      "scale": "2x",
+      "size": "76x76"
+    },
+    {
+      "filename": "ipad-AppIcon-83.5x83.5@2x.png",
+      "idiom": "ipad",
+      "scale": "2x",
+      "size": "83.5x83.5"
+    },
+    {
+      "filename": "ios-marketing-AppIcon-1024.png",
       "idiom": "ios-marketing",
       "scale": "1x",
       "size": "1024x1024"

@@ -405,7 +405,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.romashka.FlagFlipper;
+				PRODUCT_BUNDLE_IDENTIFIER = com.adnan120hz.workglass;
 				PRODUCT_NAME = WorkGlass;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
@@ -437,7 +437,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = me.romashka.FlagFlipper;
+				PRODUCT_BUNDLE_IDENTIFIER = com.adnan120hz.workglass;
 				PRODUCT_NAME = WorkGlass;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
