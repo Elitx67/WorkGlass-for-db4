@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="App/Assets.xcassets/AppIcon.appiconset/ios-marketing-AppIcon-1024.png" width="128" alt="WorkGlass icon">
+  <img src="docs/workglass-icon.png" width="128" alt="WorkGlass icon">
 </p>
 
 <h1 align="center">WorkGlass</h1>
