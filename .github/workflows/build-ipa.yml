@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26-intel
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - name: Select newest Xcode
@@ -17,21 +17,6 @@ jobs:
           echo "Using $XCODE"
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
-      - name: Patch SDK vm_statistics64 to iOS 27 layout
-        run: |
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          HDR="$SDK/usr/include/mach/vm_statistics.h"
-          sudo python3 - "$HDR" <<'PYEOF'
-          import sys
-          p=sys.argv[1]; s=open(p).read()
-          old="\tuint64_t compressed_tag_storage_bytes;\n} __attribute__((aligned(8)));"
-          new="\tuint64_t compressed_tag_storage_bytes;\n\tuint64_t wg_ios27_reserved[21];\n} __attribute__((aligned(8)));"
-          assert old in s, "pattern not found"
-          open(p,'w').write(s.replace(old,new,1))
-          print("patched",p)
-          PYEOF
-          printf '#include <mach/mach.h>\n_Static_assert(sizeof(vm_statistics64_data_t)==416,"size");\n_Static_assert(HOST_VM_INFO64_COUNT==104,"count");\nint x;\n' > /tmp/t.c
-          clang -arch arm64 -isysroot "$SDK" -c /tmp/t.c -o /tmp/t.o && echo "vm_statistics64 layout OK: 416 bytes, count 104"
       - name: Build unsigned app
         run: |
           xcodebuild \
