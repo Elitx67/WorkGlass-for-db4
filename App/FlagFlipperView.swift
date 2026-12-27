@@ -9,10 +9,12 @@ private enum Space {
   static let violet = Color(red: 0.24, green: 0.10, blue: 0.45)
   static let magenta = Color(red: 0.45, green: 0.13, blue: 0.55)
   static let cyan = Color(red: 0.25, green: 0.75, blue: 1.0)
-  static let card = Color.white.opacity(0.07)
-  static let cardBorder = Color.white.opacity(0.14)
-  static let subtext = Color.white.opacity(0.62)
-  static let faint = Color.white.opacity(0.42)
+  static let card = Color.white.opacity(0.78)
+  static let cardBorder = Color.white.opacity(0.65)
+  static let ink = Color(red: 0.07, green: 0.07, blue: 0.14)
+  static let subtext = Color(red: 0.32, green: 0.32, blue: 0.42)
+  static let faint = Color(red: 0.48, green: 0.48, blue: 0.58)
+  static let accent = Color(red: 0.35, green: 0.16, blue: 0.85)
 }
 
 private struct SpaceBackground: View {
@@ -49,11 +51,15 @@ private struct GlassCard<Content: View>: View {
       .padding(16)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(
-        RoundedRectangle(cornerRadius: 22, style: .continuous)
-          .fill(Space.card)
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+          .fill(.ultraThinMaterial)
           .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-              .strokeBorder(Space.cardBorder, lineWidth: 1)))
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+              .fill(Space.card))
+          .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+              .strokeBorder(Space.cardBorder, lineWidth: 1))
+          .shadow(color: Color.black.opacity(0.18), radius: 12, y: 5))
   }
 }
 
@@ -64,6 +70,8 @@ struct FlagFlipperView: View {
   @State private var changedOnly = false
   @State private var showingAddFlag = false
   @State private var showingCredits = false
+  @AppStorage("wgIntroducingDone") private var introducingDone = false
+  @State private var showingIntroducing = false
 
   private var visible: [FlagRecord] {
     store.records.filter { record in
@@ -81,9 +89,11 @@ struct FlagFlipperView: View {
     ZStack {
       SpaceBackground()
       ScrollView {
-        LazyVStack(spacing: 14) {
+        LazyVStack(alignment: .leading, spacing: 12) {
           headerCard
+          sectionHeader("Access")
           statusCard
+          sectionHeader("Search")
           controlsCard
           flagsHeader
           if visible.isEmpty {
@@ -91,10 +101,10 @@ struct FlagFlipperView: View {
               VStack(spacing: 6) {
                 Image(systemName: "moon.stars")
                   .font(.title2)
-                  .foregroundStyle(Space.cyan)
+                  .foregroundStyle(Space.accent)
                 Text("No flags match")
                   .font(.headline)
-                  .foregroundStyle(.white)
+                  .foregroundStyle(Space.ink)
                 Text("Try a different search, or turn off the forced-only filter.")
                   .font(.caption)
                   .foregroundStyle(Space.subtext)
@@ -107,10 +117,11 @@ struct FlagFlipperView: View {
               flagCard(record)
             }
           }
+          sectionHeader("About")
           creditsCard
           Text("Restart affected apps or the device after changing a flag.")
             .font(.caption2)
-            .foregroundStyle(Space.faint)
+            .foregroundStyle(Color.white.opacity(0.65))
             .multilineTextAlignment(.center)
             .padding(.top, 2)
             .padding(.bottom, 24)
@@ -135,11 +146,27 @@ struct FlagFlipperView: View {
           .accessibilityLabel("Refresh flags")
       }
     }
+    .fullScreenCover(isPresented: $showingIntroducing) {
+      IntroducingView { introducingDone = true; showingIntroducing = false }
+        .interactiveDismissDisabled(true)
+    }
     .sheet(isPresented: $showingAddFlag) {
       AddCustomFlagView(store: store)
     }
-    .onAppear { store.refresh() }
+    .onAppear {
+      store.refresh()
+      if !introducingDone { showingIntroducing = true }
+    }
     .onChange(of: access.isReady) { _, ready in if ready { store.refresh() } }
+  }
+
+  private func sectionHeader(_ title: String) -> some View {
+    Text(title.uppercased())
+      .font(.caption.weight(.bold))
+      .tracking(1.2)
+      .foregroundStyle(Color.white.opacity(0.75))
+      .padding(.leading, 4)
+      .padding(.top, 8)
   }
 
   // MARK: - Header
@@ -159,10 +186,10 @@ struct FlagFlipperView: View {
         VStack(alignment: .leading, spacing: 5) {
           Text("WorkGlass")
             .font(.system(size: 30, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
+            .foregroundStyle(Space.ink)
           Text("Feature Flags")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Space.cyan)
+            .foregroundStyle(Space.accent)
           HStack(spacing: 6) {
             Circle()
               .fill(access.isReady ? Color.green : Color.orange)
@@ -187,7 +214,7 @@ struct FlagFlipperView: View {
     VStack(spacing: 1) {
       Text(value)
         .font(.headline)
-        .foregroundStyle(.white)
+        .foregroundStyle(Space.ink)
       Text(label)
         .font(.caption2)
         .foregroundStyle(Space.subtext)
@@ -196,10 +223,10 @@ struct FlagFlipperView: View {
     .padding(.vertical, 9)
     .background(
       RoundedRectangle(cornerRadius: 14, style: .continuous)
-        .fill(Color.white.opacity(0.06))
+        .fill(Color.white.opacity(0.55))
         .overlay(
           RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .strokeBorder(Space.cardBorder, lineWidth: 1)))
+            .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
   }
 
   // MARK: - Status / access
@@ -209,7 +236,7 @@ struct FlagFlipperView: View {
       VStack(alignment: .leading, spacing: 10) {
         Text(store.message)
           .font(.subheadline)
-          .foregroundStyle(.white.opacity(0.92))
+          .foregroundStyle(Space.ink)
         if !access.isReady {
           Button {
             access.prepare()
@@ -236,7 +263,7 @@ struct FlagFlipperView: View {
           .opacity(access.isWorking || !DeviceGate.isSupported ? 0.55 : 1)
           if access.isWorking {
             ProgressView(value: access.progress)
-              .tint(Space.cyan)
+              .tint(Space.accent)
           }
           Text(access.message)
             .font(.caption)
@@ -274,7 +301,7 @@ struct FlagFlipperView: View {
           Image(systemName: "magnifyingglass")
             .foregroundStyle(Space.subtext)
           TextField("Flag or domain", text: $search)
-            .foregroundStyle(.white)
+            .foregroundStyle(Space.ink)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
           if !search.isEmpty {
@@ -291,14 +318,14 @@ struct FlagFlipperView: View {
         .padding(.vertical, 11)
         .background(
           RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(Color.black.opacity(0.28))
+            .fill(Color.white.opacity(0.65))
             .overlay(
               RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Space.cardBorder, lineWidth: 1)))
+                .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
         Toggle(isOn: $changedOnly) {
           Label("Show forced values only", systemImage: "line.3.horizontal.decrease.circle")
             .font(.subheadline)
-            .foregroundStyle(.white)
+            .foregroundStyle(Space.ink)
         }
         .tint(Space.magenta)
       }
@@ -318,7 +345,7 @@ struct FlagFlipperView: View {
         .background(Capsule().fill(Space.violet))
       Spacer()
       if store.isBusy {
-        ProgressView().tint(Space.cyan)
+        ProgressView().tint(Space.accent)
       }
     }
     .padding(.top, 4)
@@ -343,11 +370,11 @@ struct FlagFlipperView: View {
         VStack(alignment: .leading, spacing: 5) {
           Text(record.key.name)
             .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Space.ink)
             .textSelection(.enabled)
           Text(record.key.domain)
             .font(.caption)
-            .foregroundStyle(Space.cyan.opacity(0.9))
+            .foregroundStyle(Space.accent)
             .textSelection(.enabled)
           HStack(spacing: 6) {
             Label(style.text, systemImage: style.icon)
@@ -380,7 +407,7 @@ struct FlagFlipperView: View {
         } label: {
           Image(systemName: "ellipsis.circle.fill")
             .font(.title2)
-            .foregroundStyle(Space.cyan)
+            .foregroundStyle(Space.accent)
             .accessibilityLabel("Change \(record.key.domain) / \(record.key.name)")
         }
         .disabled(!access.isReady || store.isBusy || store.needsOwnershipRepair)
@@ -400,7 +427,7 @@ struct FlagFlipperView: View {
           HStack {
             Label("License & Credits", systemImage: "doc.text.fill")
               .font(.headline)
-              .foregroundStyle(.white)
+              .foregroundStyle(Space.ink)
             Spacer()
             Image(systemName: showingCredits ? "chevron.up" : "chevron.down")
               .foregroundStyle(Space.subtext)
@@ -411,6 +438,22 @@ struct FlagFlipperView: View {
           creditRow("Original author", "RomashkaTea")
           creditRow("License", "AGPL-3.0")
           creditRow("Informed by", "LSNguyen")
+          Divider()
+          Link(destination: URL(string: "https://www.tiktok.com/@adnan.120hz")!) {
+            Label("TikTok @adnan.120hz", systemImage: "music.note")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Space.accent)
+          }
+          Link(destination: URL(string: "https://github.com/adnan120hz")!) {
+            Label("GitHub adnan120hz", systemImage: "chevron.left.forwardslash.chevron.right")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Space.accent)
+          }
+          Link(destination: URL(string: "https://github.com/adnan120hz/WorkGlass")!) {
+            Label("WorkGlass on GitHub", systemImage: "arrow.up.right.square")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(Space.accent)
+          }
           Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under the GNU Affero General Public License v3.0. The full license text is in the LICENSE file in the source repository. LSNguyen is credited for informing us about this app.")
             .font(.caption)
             .foregroundStyle(Space.subtext)
@@ -427,7 +470,7 @@ struct FlagFlipperView: View {
       Spacer()
       Text(value)
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.white)
+        .foregroundStyle(Space.ink)
     }
   }
 }
@@ -464,7 +507,7 @@ private struct AddCustomFlagView: View {
               VStack(alignment: .leading, spacing: 14) {
                 Text("Custom Flag")
                   .font(.headline)
-                  .foregroundStyle(.white)
+                  .foregroundStyle(Space.ink)
                 field("Domain (for example: Global)", text: $domain)
                 field("Flag name", text: $name)
                 Picker("Initial override", selection: $enabled) {
@@ -494,7 +537,7 @@ private struct AddCustomFlagView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbarColorScheme(.dark, for: .navigationBar)
       .toolbarBackground(.hidden, for: .navigationBar)
-      .tint(Space.cyan)
+      .tint(Space.accent)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Cancel") { dismiss() }
@@ -517,16 +560,118 @@ private struct AddCustomFlagView: View {
 
   private func field(_ placeholder: String, text: Binding<String>) -> some View {
     TextField(placeholder, text: text)
-      .foregroundStyle(.white)
+      .foregroundStyle(Space.ink)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
       .padding(.horizontal, 13)
       .padding(.vertical, 11)
       .background(
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-          .fill(Color.black.opacity(0.28))
+          .fill(Color.white.opacity(0.65))
           .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-              .strokeBorder(Space.cardBorder, lineWidth: 1)))
+              .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
+  }
+}
+
+
+private struct IntroducingView: View {
+  @Environment(\.openURL) private var openURL
+  @State private var openedTikTok = false
+  var onDone: () -> Void
+
+  var body: some View {
+    ZStack {
+      SpaceBackground()
+      ScrollView {
+        VStack(spacing: 14) {
+          GlassCard {
+            VStack(spacing: 12) {
+              Image("WGLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 96, height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+              Text("Introducing WorkGlass")
+                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(Space.ink)
+                .multilineTextAlignment(.center)
+              Text("Feature Flags for iOS. Browse system feature flags and force them on, off, or back to default. Restart affected apps or the device after changing a flag.")
+                .font(.subheadline)
+                .foregroundStyle(Space.subtext)
+                .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+          }
+          GlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+              Text("BEFORE YOU START")
+                .font(.caption.weight(.bold))
+                .tracking(1.2)
+                .foregroundStyle(Space.faint)
+              Text("Open my TikTok first, then come back and tap Continue.")
+                .font(.subheadline)
+                .foregroundStyle(Space.subtext)
+              Button {
+                openedTikTok = true
+                openURL(URL(string: "https://www.tiktok.com/@adnan.120hz")!)
+              } label: {
+                Label("Open TikTok @adnan.120hz", systemImage: "music.note")
+                  .fontWeight(.semibold)
+                  .frame(maxWidth: .infinity)
+                  .padding(.vertical, 13)
+                  .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                      .fill(Color.black))
+                  .foregroundStyle(.white)
+              }
+              Button {
+                openURL(URL(string: "https://github.com/adnan120hz")!)
+              } label: {
+                Label("GitHub adnan120hz", systemImage: "chevron.left.forwardslash.chevron.right")
+                  .fontWeight(.semibold)
+                  .frame(maxWidth: .infinity)
+                  .padding(.vertical, 13)
+                  .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                      .fill(Color.white.opacity(0.65))
+                      .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                          .strokeBorder(Color.white.opacity(0.8), lineWidth: 1)))
+                  .foregroundStyle(Space.ink)
+              }
+              Button {
+                onDone()
+              } label: {
+                Text("Continue")
+                  .fontWeight(.semibold)
+                  .frame(maxWidth: .infinity)
+                  .padding(.vertical, 13)
+                  .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                      .fill(LinearGradient(
+                        colors: [Space.violet, Space.magenta],
+                        startPoint: .leading, endPoint: .trailing)))
+                  .foregroundStyle(.white)
+              }
+              .disabled(!openedTikTok)
+              .opacity(openedTikTok ? 1 : 0.45)
+            }
+          }
+          GlassCard {
+            VStack(alignment: .leading, spacing: 8) {
+              Text("LICENSE & CREDITS")
+                .font(.caption.weight(.bold))
+                .tracking(1.2)
+                .foregroundStyle(Space.faint)
+              Text("WorkGlass is a renamed fork of ios-flagflipper by RomashkaTea, used under AGPL-3.0. Informed by: LSNguyen.")
+                .font(.caption)
+                .foregroundStyle(Space.subtext)
+            }
+          }
+        }
+        .padding(16)
+      }
+    }
   }
 }
