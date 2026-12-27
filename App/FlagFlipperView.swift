@@ -274,7 +274,7 @@ struct FlagFlipperView: View {
   @State private var search = ""
   @State private var oldStatusBarOnly = false
   @State private var visibleLimit = 60
-  @State private var copiedText: String? = nil
+  @State private var guide: String? = nil
   @State private var changedOnly = false
   @State private var showingAddFlag = false
   @State private var showingCredits = false
@@ -339,6 +339,7 @@ struct FlagFlipperView: View {
               // Jump only: filter to Solarium results, never auto-force.
               changedOnly = false
               oldStatusBarOnly = false
+              guide = nil
               search = "Solarium"
               withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                 proxy.scrollTo("flags-top", anchor: .top)
@@ -360,6 +361,7 @@ struct FlagFlipperView: View {
             ) {
               changedOnly = false
               oldStatusBarOnly = false
+              guide = nil
               search = ""
               withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                 proxy.scrollTo("flags-top", anchor: .top)
@@ -372,6 +374,7 @@ struct FlagFlipperView: View {
             ) {
               changedOnly = true
               oldStatusBarOnly = false
+              guide = nil
               search = ""
               withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                 proxy.scrollTo("flags-top", anchor: .top)
@@ -382,15 +385,37 @@ struct FlagFlipperView: View {
             title: "Old Status Bar Icon",
             subtitle: "Speakeasy + SpeakeasyNewStatusBar",
             icon: "battery.100"
-          ) {
-            // Jump only: show exactly the two Speakeasy flags, never auto-force.
-            changedOnly = false
-            oldStatusBarOnly = true
-            search = "Speakeasy"
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-              proxy.scrollTo("flags-top", anchor: .top)
-            }
-          }
+          ) { jump(proxy, guide: "oldStatusBar", search: "Speakeasy") }
+          quickTile(
+            title: "iOS 15 Lock Screen",
+            subtitle: "Autobahn (type manually)",
+            icon: "lock.fill"
+          ) { jump(proxy, guide: "autobahn", search: "Autobahn") }
+          quickTile(
+            title: "Lock Screen Clock Animation",
+            subtitle: "SwiftUITimeAnimation",
+            icon: "clock.fill"
+          ) { jump(proxy, guide: "clockAnim", search: "SwiftUITimeAnimation") }
+          quickTile(
+            title: "Apple Intelligence Flags",
+            subtitle: "Domino + SuperDomino",
+            icon: "sparkles"
+          ) { jump(proxy, guide: "domino", search: "Domino") }
+          quickTile(
+            title: "Old Photos UI",
+            subtitle: "Lemonade",
+            icon: "photo.fill"
+          ) { jump(proxy, guide: "lemonade", search: "Lemonade") }
+          quickTile(
+            title: "Disable Icon Glass",
+            subtitle: "EnhancedGlass + SolariumCornerRadius",
+            icon: "app.fill"
+          ) { jump(proxy, guide: "iconGlass", search: "Glass") }
+          quickTile(
+            title: "Disable Share Sheet Glass",
+            subtitle: "ShareSheetSolarium",
+            icon: "square.and.arrow.up.fill"
+          ) { jump(proxy, guide: "shareGlass", search: "ShareSheetSolarium") }
           Text("Restart affected apps or the device after changing a flag.")
             .font(.caption)
             .foregroundStyle(WGTheme.faintText)
@@ -425,7 +450,7 @@ struct FlagFlipperView: View {
           }
           .id("flags-top")
 
-          if visibleRecords.isEmpty && !oldStatusBarOnly {
+          if visibleRecords.isEmpty && guide == nil {
             WGCard(animated: false) {
               Text("No flags match")
                 .font(.headline)
@@ -436,7 +461,7 @@ struct FlagFlipperView: View {
             }
             .wgAppear()
           } else {
-            if oldStatusBarOnly { manualSpeakeasyCard }
+            if let guide { guideCard(guide) }
             ForEach(Array(visibleRecords.prefix(visibleLimit))) { record in
               flagCard(record)
             }
@@ -479,6 +504,19 @@ struct FlagFlipperView: View {
       if value != "Speakeasy" { oldStatusBarOnly = false }
     }
     .onChange(of: changedOnly) { _, _ in visibleLimit = 60 }
+  }
+
+  private func jump(_ proxy: ScrollViewProxy, guide newGuide: String, search term: String) {
+    changedOnly = false
+    oldStatusBarOnly = newGuide == "oldStatusBar"
+    guide = newGuide
+    search = term
+    visibleLimit = 60
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+      withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+        proxy.scrollTo("flags-top", anchor: .top)
+      }
+    }
   }
 
   private func quickTile(
@@ -607,35 +645,46 @@ struct FlagFlipperView: View {
   }
 
 
-  private var manualSpeakeasyCard: some View {
+  @ViewBuilder
+  private func guideCard(_ guide: String) -> some View {
     WGCard(animated: false) {
-      Text("Speakeasy (manual)")
-        .font(.headline)
-        .foregroundStyle(.primary)
-      Text("The base Speakeasy flag has no system definition, so it does not appear in the list. Add it manually: tap + at the top, paste the domain and flag name below, choose Force Off, then Add Flag.")
-        .font(.caption)
-        .foregroundStyle(WGTheme.secondaryText)
-      Text("Domain: SpringBoard")
-        .font(.subheadline.monospaced())
-        .textSelection(.enabled)
-      Text("Flag: Speakeasy")
-        .font(.subheadline.monospaced())
-        .textSelection(.enabled)
-      HStack(spacing: 10) {
-        WGPillButton(
-          title: copiedText == "SpringBoard" ? "Copied" : "Copy Domain",
-          systemImage: "doc.on.doc"
-        ) {
-          UIPasteboard.general.string = "SpringBoard"
-          copiedText = "SpringBoard"
-        }
-        WGPillButton(
-          title: copiedText == "Speakeasy" ? "Copied" : "Copy Flag",
-          systemImage: "doc.on.doc"
-        ) {
-          UIPasteboard.general.string = "Speakeasy"
-          copiedText = "Speakeasy"
-        }
+      switch guide {
+      case "oldStatusBar":
+        Text("Old Status Bar Icon").font(.headline)
+        Text("Force Off SpeakeasyNewStatusBar below. The base Speakeasy flag has no system definition, so it does not appear in the list. Type it manually: tap + at the top, type the domain and flag name exactly as written here, choose Force Off, then Add Flag. Restart the device after.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+        Text("Domain: SpringBoard").font(.subheadline.monospaced())
+        Text("Flag: Speakeasy").font(.subheadline.monospaced())
+      case "autobahn":
+        Text("iOS 15 Lock Screen").font(.headline)
+        Text("Type it manually: tap + at the top, type the domain and flag name exactly as written here, choose Force Off, then Add Flag. Restart the device after. This brings back the old iOS 15 style lock screen.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+        Text("Domain: SpringBoard").font(.subheadline.monospaced())
+        Text("Flag: Autobahn").font(.subheadline.monospaced())
+        Text("Note: set your wallpaper first. After this, wallpaper cannot be changed from Settings.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+      case "clockAnim":
+        Text("Lock Screen Clock Animation").font(.headline)
+        Text("SpringBoard / SwiftUITimeAnimation controls the lock screen clock animation. Force Off to stop it, Use Default to bring it back. Restart the device after.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+      case "domino":
+        Text("Apple Intelligence Flags").font(.headline)
+        Text("SpringBoard / Domino and SuperDomino are the Apple Intelligence feature flags. Force On to enable. This alone does not install the models, and SuperDomino may not exist on newer iOS. Restart the device after.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+      case "lemonade":
+        Text("Old Photos UI").font(.headline)
+        Text("Photos / Lemonade controls the new Photos design. Force Off for the old Photos UI. Warning: with Solarium disabled, Photos can crash. Restart the device after.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+      case "iconGlass":
+        Text("Disable Icon Glass").font(.headline)
+        Text("IconServices / EnhancedGlass and SolariumCornerRadius control the glass effect on app icons. Force Off both for flat icons. Restart the device after.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+      case "shareGlass":
+        Text("Disable Share Sheet Glass").font(.headline)
+        Text("Sharing / ShareSheetSolarium controls Liquid Glass in the share sheet. Force Off for the flat share sheet. Restart the device after.")
+          .font(.caption).foregroundStyle(WGTheme.secondaryText)
+      default:
+        EmptyView()
       }
     }
   }
