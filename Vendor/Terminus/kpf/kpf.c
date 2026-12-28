@@ -484,18 +484,18 @@ static int kpf_ane_geometry(KPFContext *c, KPFResult *r) {
             for (unsigned k = 0; k < n && consistent; ++k) {
                 uint32_t found = 0;
                 int have = 0;
-                for (int back = 1; back <= 10; ++back) {
+                for (int back = 1; back <= 32; ++back) {
                     uint64_t a = sites[k] - 4ull * back;
                     if (a < allFns[i]) break;
                     uint32_t w = insn_at(&code, a);
                    // if (is_bl(w)) break;
-                    if ((w & 0xff8003ffu) == 0x910003e2u) {  // ADD X2, SP, #
+                    if ((w & 0xbf80001fu) == 0x91000002u) {
                         found = (uint32_t)add_imm_value(w);
                         have = 1;
                         break;
                     }
                 }
-                if (!have || (k && found != offset)) consistent = 0;
+                if (!have) consistent = 0;
                 offset = found;
             }
             if (consistent) {
